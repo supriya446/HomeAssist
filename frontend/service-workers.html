@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Workers | Home Assist</title>
+  <link rel="stylesheet" href="assets/css/index-style.css">
+  <style>
+    /* Additional styles for service workers page */
+    .workers-page {
+      padding: 40px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .page-header h1 {
+      color: #c06014;
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    
+    .search-container {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    
+    .search-input {
+      flex: 1;
+      min-width: 250px;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    
+    .search-btn {
+      padding: 12px 30px;
+      background: #c06014;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    .workers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+    
+    .worker-card {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+    
+    .worker-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .worker-header {
+      background: #f8f9fa;
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .worker-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #c06014;
+      margin-bottom: 15px;
+    }
+    
+    .worker-name {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    
+    .worker-service {
+      color: #c06014;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .worker-location {
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .worker-rating {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 10px;
+    }
+    
+    .rating-stars {
+      color: #ffc107;
+      font-size: 16px;
+    }
+    
+    .rating-value {
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .rating-count {
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .worker-body {
+      padding: 20px;
+    }
+    
+    .worker-info {
+      margin-bottom: 15px;
+    }
+    
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    
+    .info-label {
+      color: #666;
+    }
+    
+    .info-value {
+      color: #333;
+      font-weight: bold;
+    }
+    
+    .worker-actions {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .view-btn, .book-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    
+    .view-btn {
+      background: #f0f0f0;
+      color: #333;
+    }
+    
+    .view-btn:hover {
+      background: #e0e0e0;
+    }
+    
+    .book-btn {
+      background: #c06014;
+      color: white;
+    }
+    
+    .book-btn:hover {
+      background: #a34f10;
+    }
+    
+    .no-workers {
+      text-align: center;
+      padding: 40px;
+      grid-column: 1/-1;
+      color: #666;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      grid-column: 1/-1;
+    }
+    
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .modal-title {
+      font-size: 24px;
+      color: #333;
+    }
+    
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: #c06014;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    /* Reviews Section Styles */
+    .reviews-section {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+    }
+    
+    .reviews-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .reviews-title {
+      font-size: 18px;
+      color: #333;
+      font-weight: bold;
+    }
+    
+    .overall-rating {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .average-rating {
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .review-card {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border-left: 3px solid #c06014;
+    }
+    
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    
+    .reviewer-info {
+      flex: 1;
+    }
+    
+    .reviewer-name {
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    
+    .review-rating {
+      color: #ffc107;
+      font-size: 14px;
+    }
+    
+    .review-date {
+      color: #666;
+      font-size: 12px;
+    }
+    
+    .review-comment {
+      color: #444;
+      line-height: 1.5;
+      font-style: italic;
+    }
+    
+    .no-reviews {
+      text-align: center;
+      color: #666;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .worker-stats {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px 0;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #c06014;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: #666;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header/Navbar -->
+  <header>
+    <div class="logo">Home Assist</div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">HOME</a></li>
+        <li><a href="index.html#about">ABOUT</a></li>
+        <li><a href="index.html#services">SERVICES</a></li>
+        <li><a href="index.html#feedback">FEEDBACK</a></li>
+        <li><a href="user-bookings.html">MY BOOKINGS</a></li>
+      </ul>
+    </nav>
+    <div id="auth-section">
+      <a href="login.html" id="loginLink">LOGIN</a>
+      <div class="user-info">
+        <span id="user-email"></span>
+      </div>
+      <div class="profile-container" id="profile-container" style="display:none;">
+        <img src="./assets/images/profile.png" alt="Profile" class="profile-pic" id="profile-pic" />
+        <div class="dropdown" id="dropdown">
+          
+          <a href="#" id="logout-link">Logout</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="workers-page">
+    <div class="page-header">
+      <h1 id="serviceTitle">Find Workers</h1>
+      <p>Select a service and location to find available workers</p>
+    </div>
+    
+    <div class="search-container">
+      <select id="serviceSelect" class="search-input">
+        <option value="">Select Service</option>
+        <option value="Cleaning">House Cleaning</option>
+        <option value="Plumbing">Plumbing</option>
+        <option value="Electrical">Electrical Works</option>
+        <option value="Painting">Painting</option>
+        <option value="Carpentry">Carpentry</option>
+        <option value="Appliance Repair">Appliance Repair</option>
+      </select>
+      
+      <input type="text" id="locationInput" class="search-input" placeholder="Enter location (city/town)">
+      
+      <button id="searchButton" class="search-btn">Search Workers</button>
+    </div>
+    
+    <div id="workersGrid" class="workers-grid">
+      <!-- Workers will be loaded here -->
+      <div class="loading">
+        <p>Select a service to see available workers</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Book Service</h2>
+        <button class="close-modal">&times;</button>
+      </div>
+      <form id="bookingForm">
+        <input type="hidden" id="workerId">
+        <input type="hidden" id="serviceType">
+        
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="userName" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="userEmail" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Contact Number</label>
+          <input type="tel" id="userPhone" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Service Address</label>
+          <textarea id="bookingAddress" rows="2" required></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="bookingDate" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Time</label>
+          <input type="time" id="bookingTime" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Service Description</label>
+          <textarea id="bookingDescription" rows="3" placeholder="Describe what service you need" required></textarea>
+        </div>
+        
+        <button type="submit" class="submit-btn">Book Now</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Worker Details Modal -->
+  <div id="workerModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Worker Details & Reviews</h2>
+        <button class="close-modal">&times;</button>
+      </div>
+      <div id="workerDetails">
+        <!-- Worker details will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/index.js"></script>
+  <script>
+    // DOM Elements
+    const serviceSelect = document.getElementById('serviceSelect');
+    const locationInput = document.getElementById('locationInput');
+    const searchButton = document.getElementById('searchButton');
+    const workersGrid = document.getElementById('workersGrid');
+    const bookingModal = document.getElementById('bookingModal');
+    const workerModal = document.getElementById('workerModal');
+    const bookingForm = document.getElementById('bookingForm');
+    const closeModalButtons = document.querySelectorAll('.close-modal');
+    const serviceTitle = document.getElementById('serviceTitle');
+    
+    let currentService = '';
+    let currentWorkerId = '';
+
+    // Get service from URL parameter
+    function getServiceFromURL() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const service = urlParams.get('service');
+      if (service) {
+        serviceSelect.value = service;
+        currentService = service;
+        updateServiceTitle(service);
+        searchWorkers();
+      }
+    }
+
+    function updateServiceTitle(service) {
+      const serviceNames = {
+        'Cleaning': 'House Cleaning',
+        'Plumbing': 'Plumbing',
+        'Electrical': 'Electrical Works',
+        'Painting': 'Painting',
+        'Carpentry': 'Carpentry',
+        'Appliance Repair': 'Appliance Repair'
+      };
+      serviceTitle.textContent = `Find ${serviceNames[service] || service} Workers`;
+    }
+
+    // Search workers
+    async function searchWorkers() {
+      const service = serviceSelect.value;
+      const location = locationInput.value.trim();
+      
+      if (!service) {
+        workersGrid.innerHTML = '<div class="no-workers">Please select a service</div>';
+        return;
+      }
+      
+      workersGrid.innerHTML = '<div class="loading">Loading workers...</div>';
+      
+      try {
+        const params = new URLSearchParams();
+        if (service) params.append('service', service);
+        if (location) params.append('location', location);
+        
+        const response = await fetch(`http://localhost:5000/api/bookings/workers/search?${params}`);
+        const data = await response.json();
+        
+        if (data.success && data.workers.length > 0) {
+          displayWorkers(data.workers);
+        } else {
+          workersGrid.innerHTML = '<div class="no-workers">No workers found for this service and location</div>';
+        }
+      } catch (error) {
+        console.error('Error searching workers:', error);
+        workersGrid.innerHTML = '<div class="no-workers">Error loading workers. Please try again.</div>';
+      }
+    }
+
+    // Display workers
+    function displayWorkers(workers) {
+      workersGrid.innerHTML = '';
+      
+      workers.forEach(worker => {
+        const workerCard = document.createElement('div');
+        workerCard.className = 'worker-card';
+        
+        const profilePic = worker.profilePicture 
+          ? `http://localhost:5000/uploads/${worker.profilePicture}`
+          : 'assets/images/default-profile.png';
+        
+        // Calculate star rating display
+        const rating = worker.averageRating || 0;
+        const stars = getStarRating(rating);
+        const totalReviews = worker.totalReviews || 0;
+        
+        workerCard.innerHTML = `
+          <div class="worker-header">
+            <img src="${profilePic}" alt="${worker.name}" class="worker-avatar">
+            <h3 class="worker-name">${worker.name}</h3>
+            <div class="worker-service">${worker.services[0] || 'Service'}</div>
+            <div class="worker-location">📍 ${worker.location || 'Location not specified'}</div>
+            <div class="worker-rating">
+              <div class="rating-stars">${stars}</div>
+              <span class="rating-value">${rating.toFixed(1)}</span>
+              <span class="rating-count">(${totalReviews} reviews)</span>
+            </div>
+          </div>
+          <div class="worker-body">
+            <div class="worker-info">
+              <div class="info-item">
+                <span class="info-label">Experience:</span>
+                <span class="info-value">${worker.experience || 0} years</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Email:</span>
+                <span class="info-value">${worker.email}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Contact:</span>
+                <span class="info-value">${worker.contact || 'Not provided'}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Completed Jobs:</span>
+                <span class="info-value">${worker.totalJobsCompleted || 0}</span>
+              </div>
+            </div>
+            <div class="worker-actions">
+              <button class="view-btn" onclick="viewWorkerDetails('${worker._id}')">View Details & Reviews</button>
+              <button class="book-btn" onclick="openBookingModal('${worker._id}', '${worker.services[0] || serviceSelect.value}')">Book Now</button>
+            </div>
+          </div>
+        `;
+        
+        workersGrid.appendChild(workerCard);
+      });
+    }
+
+    // Helper function to get star rating display
+    function getStarRating(rating) {
+      const fullStars = Math.floor(rating);
+      const halfStar = rating % 1 >= 0.5;
+      const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+      
+      let stars = '';
+      for (let i = 0; i < fullStars; i++) stars += '★';
+      if (halfStar) stars += '☆';
+      for (let i = 0; i < emptyStars; i++) stars += '☆';
+      
+      return stars;
+    }
+
+    // View worker details with reviews
+    window.viewWorkerDetails = async function(workerId) {
+      try {
+        console.log('Fetching worker details and reviews for:', workerId);
+        
+        // Fetch worker details and reviews
+        const response = await fetch(`http://localhost:5000/api/bookings/worker/${workerId}/details`);
+        const data = await response.json();
+        
+        console.log('Worker details response:', data);
+        
+        if (data.success) {
+          const worker = data.worker;
+          const profilePic = worker.profilePicture 
+            ? `http://localhost:5000/uploads/${worker.profilePicture}`
+            : 'assets/images/default-profile.png';
+          
+          // Calculate star rating
+          const rating = data.averageRating || worker.averageRating || 0;
+          const stars = getStarRating(rating);
+          
+          // Create reviews HTML
+          let reviewsHTML = '';
+          if (data.reviews && data.reviews.length > 0) {
+            reviewsHTML = data.reviews.map(review => {
+              const reviewStars = getStarRating(review.customerReview.rating);
+              const reviewDate = review.customerReview.reviewDate 
+                ? new Date(review.customerReview.reviewDate).toLocaleDateString('en-IN', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                  })
+                : 'Date not available';
+              
+              const userName = review.userId && review.userId.firstName 
+                ? `${review.userId.firstName} ${review.userId.lastName || ''}`.trim()
+                : 'Anonymous User';
+              
+              return `
+                <div class="review-card">
+                  <div class="review-header">
+                    <div class="reviewer-info">
+                      <div class="reviewer-name">${userName}</div>
+                      <div class="review-rating">${reviewStars} (${review.customerReview.rating}/5)</div>
+                    </div>
+                    <div class="review-date">${reviewDate}</div>
+                  </div>
+                  <div class="review-comment">
+                    ${review.customerReview.comment || 'No comment provided'}
+                  </div>
+                </div>
+              `;
+            }).join('');
+          } else {
+            reviewsHTML = '<div class="no-reviews">No reviews yet for this worker</div>';
+          }
+          
+          // Create worker details HTML
+          document.getElementById('workerDetails').innerHTML = `
+            <div style="text-align: center;">
+              <img src="${profilePic}" alt="${worker.name}" 
+                   style="width: 100px; height: 100px; border-radius: 50%; 
+                          object-fit: cover; border: 3px solid #c06014;">
+              <h3>${worker.name}</h3>
+              <p><strong>Service:</strong> ${Array.isArray(worker.services) ? worker.services.join(', ') : worker.service || 'Not specified'}</p>
+              <p><strong>Location:</strong> ${worker.location || 'Not specified'}</p>
+              
+              <div class="worker-stats">
+                <div class="stat-item">
+                  <div class="stat-value">${worker.experience || 0}</div>
+                  <div class="stat-label">Years Exp</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value">${data.completedJobs || 0}</div>
+                  <div class="stat-label">Jobs Done</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value">${rating.toFixed(1)}</div>
+                  <div class="stat-label">Rating</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-value">${data.totalReviews || 0}</div>
+                  <div class="stat-label">Reviews</div>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <p><strong>Email:</strong> ${worker.email || 'Not provided'}</p>
+                <p><strong>Contact:</strong> ${worker.contact || 'Not provided'}</p>
+                <p><strong>Hourly Rate:</strong> ${worker.hourlyRate ? `₹${worker.hourlyRate}` : 'Negotiable'}</p>
+              </div>
+              
+              <div class="reviews-section">
+                <div class="reviews-header">
+                  <div class="reviews-title">Customer Reviews</div>
+                  <div class="overall-rating">
+                    <div class="rating-stars">${stars}</div>
+                    <div class="average-rating">${rating.toFixed(1)}/5</div>
+                    <div class="rating-count">(${data.totalReviews || 0} reviews)</div>
+                  </div>
+                </div>
+                ${reviewsHTML}
+              </div>
+              
+              <button onclick="openBookingModal('${worker._id}', '${Array.isArray(worker.services) ? worker.services[0] : worker.service}')" 
+                      style="margin-top: 20px; padding: 10px 20px; 
+                             background: #c06014; color: white; 
+                             border: none; border-radius: 5px; cursor: pointer;
+                             width: 100%;">
+                Book This Worker
+              </button>
+            </div>
+          `;
+          
+          workerModal.style.display = 'flex';
+        } else {
+          alert(data.message || 'Failed to load worker details');
+        }
+      } catch (error) {
+        console.error('Error viewing worker details:', error);
+        alert('Error loading worker details. Please try again.');
+      }
+    };
+
+    // Open booking modal
+    window.openBookingModal = function(workerId, serviceType) {
+      // Check if user is logged in
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please login to book a service');
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      currentWorkerId = workerId;
+      document.getElementById('workerId').value = workerId;
+      document.getElementById('serviceType').value = serviceType;
+      
+      // Set today's date as minimum
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('bookingDate').min = today;
+      
+      // Auto-fill user details if available
+      try {
+        const userData = JSON.parse(localStorage.getItem('userData'));
+        if (userData) {
+          document.getElementById('userName').value = `${userData.firstName} ${userData.lastName}`;
+          document.getElementById('userEmail').value = userData.email;
+          if (userData.contact) {
+            document.getElementById('userPhone').value = userData.contact;
+          }
+        }
+      } catch (e) {
+        console.error('Error parsing user data:', e);
+      }
+      
+      bookingModal.style.display = 'flex';
+    }
+
+    // Close modals
+    closeModalButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        bookingModal.style.display = 'none';
+        workerModal.style.display = 'none';
+      });
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+      if (e.target === bookingModal) {
+        bookingModal.style.display = 'none';
+      }
+      if (e.target === workerModal) {
+        workerModal.style.display = 'none';
+      }
+    });
+
+    // Booking form submission
+    bookingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Session expired. Please login again.');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const bookingData = {
+        workerId: document.getElementById('workerId').value,
+        serviceType: document.getElementById('serviceType').value,
+        description: document.getElementById('bookingDescription').value,
+        address: document.getElementById('bookingAddress').value,
+        date: document.getElementById('bookingDate').value,
+        time: document.getElementById('bookingTime').value,
+        contactNumber: document.getElementById('userPhone').value
+      };
+
+      console.log('Booking data:', bookingData);
+
+      try {
+        const response = await fetch('http://localhost:5000/api/bookings', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(bookingData)
+        });
+
+        console.log('Booking response status:', response.status);
+        
+        // Check if response is JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          const text = await response.text();
+          console.error('Non-JSON response:', text.substring(0, 200));
+          throw new Error('Server returned non-JSON response');
+        }
+        
+        const data = await response.json();
+        console.log('Booking response data:', data);
+
+        if (data.success) {
+          alert('Booking created successfully! The worker will respond soon.');
+          bookingModal.style.display = 'none';
+          bookingForm.reset();
+          
+          setTimeout(() => {
+            window.location.href = 'user-bookings.html';
+          }, 1500);
+        } else {
+          // If it's the validation error, try emergency endpoint
+          if (data.error && data.error.includes('customerReview.rating')) {
+            console.log('Trying emergency endpoint...');
+            const emergencyResponse = await fetch('http://localhost:5000/api/bookings/create-fix', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify(bookingData)
+            });
+            
+            const emergencyData = await emergencyResponse.json();
+            if (emergencyData.success) {
+              alert('Booking created successfully! The worker will respond soon.');
+              bookingModal.style.display = 'none';
+              bookingForm.reset();
+              
+              setTimeout(() => {
+                window.location.href = 'user-bookings.html';
+              }, 1500);
+            } else {
+              alert(`Booking failed: ${emergencyData.message || 'Unknown error'}`);
+            }
+          } else {
+            alert(`Booking failed: ${data.message || 'Unknown error'}`);
+          }
+        }
+      } catch (error) {
+        console.error('Booking error:', error);
+        alert('Error creating booking. Please check if the server is running.');
+      }
+    });
+
+    // Event Listeners
+    searchButton.addEventListener('click', searchWorkers);
+    serviceSelect.addEventListener('change', () => {
+      currentService = serviceSelect.value;
+      updateServiceTitle(currentService);
+      searchWorkers();
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      getServiceFromURL();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Earnings | Home Assist</title>
+  <link rel="stylesheet" href="assets/css/index-style.css">
+  <style>
+    /* Custom header styles for worker dashboard - SAME AS DASHBOARD */
+    #auth-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .user-email {
+      color: #9e5112;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .profile-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    
+    .profile-pic {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #c06014;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    
+    .profile-pic:hover {
+      transform: scale(1.05);
+    }
+    
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      min-width: 150px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-radius: 5px;
+      z-index: 1000;
+      overflow: hidden;
+    }
+    
+    .dropdown a {
+      display: block;
+      padding: 10px 15px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+    
+    .dropdown a:hover {
+      background: #f8f9fa;
+      color: #c06014;
+    }
+    
+    /* Earnings Page Styles */
+    .earnings-container {
+      padding: 40px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      min-height: 70vh;
+    }
+    
+    .earnings-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .earnings-header h1 {
+      color: #c06014;
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    
+    .earnings-header p {
+      color: #666;
+      font-size: 16px;
+    }
+    
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+    
+    .summary-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+    
+    .summary-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .summary-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+    
+    .summary-amount {
+      font-size: 32px;
+      font-weight: bold;
+      color: #c06014;
+      margin-bottom: 5px;
+    }
+    
+    .summary-label {
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .earnings-list {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .section-title {
+      font-size: 22px;
+      color: #333;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .earnings-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .earnings-table th,
+    .earnings-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .earnings-table th {
+      background: #f8f9fa;
+      color: #333;
+      font-weight: bold;
+    }
+    
+    .earnings-table tr:hover {
+      background: #f8f9fa;
+    }
+    
+    .amount {
+      color: #28a745;
+      font-weight: bold;
+    }
+    
+    .filter-section {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .filter-controls {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .filter-select {
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+    
+    /* Status Badge */
+    .status-badge {
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      display: inline-block;
+    }
+    
+    .status-completed {
+      background: #28a745;
+      color: white;
+    }
+    
+    @media (max-width: 768px) {
+      .summary-cards {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+      
+      .summary-amount {
+        font-size: 24px;
+      }
+      
+      .earnings-table {
+        font-size: 14px;
+      }
+      
+      .earnings-table th,
+      .earnings-table td {
+        padding: 8px;
+      }
+      
+      .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .filter-controls {
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header/Navbar - SAME AS DASHBOARD -->
+  <header>
+    <div class="logo">Home Assist</div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="worker-dashboard.html">DASHBOARD</a></li>
+        <li><a href="worker-profile.html">PROFILE</a></li>
+        <li><a href="worker-earnings.html" style="color: #c06014;">EARNINGS</a></li>
+      </ul>
+    </nav>
+    <div id="auth-section">
+      <a href="login.html" id="loginLink" style="display: none;">LOGIN</a>
+      <div class="user-info" id="user-info" style="display: none;">
+        <span class="user-email" id="worker-email"></span>
+        <div class="profile-container">
+          <img src="./assets/images/profile.png" alt="Profile" class="profile-pic" id="profile-pic" />
+          <div class="dropdown" id="dropdown">
+            <a href="#" id="logout-link">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="earnings-container">
+    <div class="earnings-header">
+      <h1>💰 My Earnings</h1>
+      <p>Track your income and payment history</p>
+    </div>
+
+    <div class="summary-cards">
+      <div class="summary-card">
+        <div class="summary-icon">💰</div>
+        <div class="summary-amount" id="totalEarnings">₹0</div>
+        <div class="summary-label">Total Earnings</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">📊</div>
+        <div class="summary-amount" id="avgPerJob">₹0</div>
+        <div class="summary-label">Average per Job</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">✅</div>
+        <div class="summary-amount" id="completedJobs">0</div>
+        <div class="summary-label">Completed Jobs</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">📅</div>
+        <div class="summary-amount" id="thisMonthEarnings">₹0</div>
+        <div class="summary-label">This Month</div>
+      </div>
+    </div>
+
+    <div class="earnings-list">
+      <div class="filter-section">
+        <h3 class="section-title">📋 Transaction History</h3>
+        <div class="filter-controls">
+          <select id="monthFilter" class="filter-select" onchange="filterEarnings()">
+            <option value="all">📅 All Time</option>
+            <option value="1">📆 Last 30 Days</option>
+            <option value="3">📆 Last 3 Months</option>
+            <option value="6">📆 Last 6 Months</option>
+          </select>
+          <select id="serviceFilter" class="filter-select" onchange="filterEarnings()">
+            <option value="all">🔧 All Services</option>
+            <option value="Cleaning">🧹 Cleaning</option>
+            <option value="Plumbing">🔧 Plumbing</option>
+            <option value="Electrical">⚡ Electrical</option>
+            <option value="Painting">🎨 Painting</option>
+            <option value="Carpentry">🪚 Carpentry</option>
+            <option value="Appliance Repair">🔌 Appliance Repair</option>
+          </select>
+        </div>
+      </div>
+
+      <table class="earnings-table" id="earningsTable">
+        <thead>
+          <tr>
+            <th>📅 Date</th>
+            <th>🔧 Service</th>
+            <th>👤 Customer</th>
+            <th>💰 Amount</th>
+            <th>✅ Status</th>
+          </tr>
+        </thead>
+        <tbody id="earningsTableBody">
+          <tr>
+            <td colspan="5" class="no-data">⏳ Loading earnings data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let allCompletedBookings = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const role = localStorage.getItem('role');
+      
+      if (!token || role !== 'worker') {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // Setup header
+      document.getElementById('loginLink').style.display = 'none';
+      const userInfoDiv = document.getElementById('user-info');
+      userInfoDiv.style.display = 'flex';
+      
+      const email = localStorage.getItem('email');
+      if (email) {
+        document.getElementById('worker-email').textContent = email;
+      }
+
+      // Load profile picture if available
+      const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+      if (userData.profilePicture) {
+        document.getElementById('profile-pic').src = `http://localhost:5000/uploads/${userData.profilePicture}`;
+      }
+
+      await loadEarningsData();
+      setupProfileDropdown();
+    });
+
+    async function loadEarningsData() {
+      const token = localStorage.getItem('token');
+      
+      try {
+        const response = await fetch('http://localhost:5000/api/bookings/worker', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          // Filter only completed bookings with amounts
+          allCompletedBookings = data.bookings.filter(b => 
+            b.status === 'completed' && b.amount > 0
+          );
+          
+          updateSummaryStats();
+          displayEarningsTable(allCompletedBookings);
+        } else {
+          document.getElementById('earningsTableBody').innerHTML = 
+            '<tr><td colspan="5" class="no-data">❌ Failed to load earnings data</td></tr>';
+        }
+      } catch (error) {
+        console.error('Error loading earnings:', error);
+        document.getElementById('earningsTableBody').innerHTML = 
+          '<tr><td colspan="5" class="no-data">❌ Error loading earnings. Please try again.</td></tr>';
+      }
+    }
+
+    function updateSummaryStats() {
+      const total = allCompletedBookings.reduce((sum, b) => sum + b.amount, 0);
+      const avgPerJob = allCompletedBookings.length > 0 ? total / allCompletedBookings.length : 0;
+      const completedJobs = allCompletedBookings.length;
+      
+      // Calculate this month's earnings
+      const now = new Date();
+      const thisMonth = allCompletedBookings.filter(b => {
+        const bookingDate = new Date(b.date);
+        return bookingDate.getMonth() === now.getMonth() && 
+               bookingDate.getFullYear() === now.getFullYear();
+      });
+      const thisMonthTotal = thisMonth.reduce((sum, b) => sum + b.amount, 0);
+      
+      document.getElementById('totalEarnings').textContent = `₹${total.toLocaleString()}`;
+      document.getElementById('avgPerJob').textContent = `₹${Math.round(avgPerJob).toLocaleString()}`;
+      document.getElementById('completedJobs').textContent = completedJobs;
+      document.getElementById('thisMonthEarnings').textContent = `₹${thisMonthTotal.toLocaleString()}`;
+    }
+
+    function displayEarningsTable(bookings) {
+      const tbody = document.getElementById('earningsTableBody');
+      
+      if (bookings.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="no-data">📭 No completed bookings with earnings yet</td></tr>';
+        return;
+      }
+      
+      // Sort by date (newest first)
+      const sortedBookings = [...bookings].sort((a, b) => new Date(b.date) - new Date(a.date));
+      
+      tbody.innerHTML = sortedBookings.map(booking => {
+        const date = new Date(booking.date).toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+        const customerName = booking.userId ? `${booking.userId.firstName || ''} ${booking.userId.lastName || ''}`.trim() : 'Customer';
+        
+        // Service icon mapping
+        const serviceIcons = {
+          'Cleaning': '🧹',
+          'Plumbing': '🔧',
+          'Electrical': '⚡',
+          'Painting': '🎨',
+          'Carpentry': '🪚',
+          'Appliance Repair': '🔌'
+        };
+        const icon = serviceIcons[booking.serviceType] || '🔧';
+        
+        return `
+          <tr>
+            <td>📅 ${date}</td>
+            <td>${icon} ${booking.serviceType}</td>
+            <td>👤 ${customerName}</td>
+            <td class="amount">💰 ₹${booking.amount.toLocaleString()}</td>
+            <td><span class="status-badge status-completed">✅ Completed</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterEarnings() {
+      const monthFilter = document.getElementById('monthFilter').value;
+      const serviceFilter = document.getElementById('serviceFilter').value;
+      
+      let filtered = [...allCompletedBookings];
+      
+      // Filter by time period
+      if (monthFilter !== 'all') {
+        const days = parseInt(monthFilter) * 30;
+        const cutoffDate = new Date();
+        cutoffDate.setDate(cutoffDate.getDate() - days);
+        filtered = filtered.filter(b => new Date(b.date) >= cutoffDate);
+      }
+      
+      // Filter by service
+      if (serviceFilter !== 'all') {
+        filtered = filtered.filter(b => b.serviceType === serviceFilter);
+      }
+      
+      displayEarningsTable(filtered);
+    }
+
+    function setupProfileDropdown() {
+      const profilePic = document.getElementById('profile-pic');
+      const dropdown = document.getElementById('dropdown');
+      const logoutLink = document.getElementById('logout-link');
+
+      if (profilePic && dropdown) {
+        profilePic.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!profilePic.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = 'none';
+          }
+        });
+      }
+
+      if (logoutLink) {
+        logoutLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          localStorage.clear();
+          window.location.href = 'index.html';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

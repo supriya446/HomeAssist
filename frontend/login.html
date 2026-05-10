@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login | Home Assist</title>
+  <link rel="stylesheet" href="assets/css/login.css" />
+  <style>
+    /* small tab styles for demo */
+    .tabs { display:flex; justify-content:center; gap:8px; margin-bottom:18px; }
+    .tab-btn {
+      padding:8px 18px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      background:#f2f4f7;
+      cursor:pointer;
+      font-weight:700;
+    }
+    .tab-btn.active {
+      background:#2b82f6;
+      color:#fff;
+      border-color:#1f66d6;
+    }
+    .form-container { 
+      max-width:420px; 
+      margin:36px auto; 
+      padding:28px; 
+      border-radius:12px; 
+      box-shadow:0 6px 18px rgba(0,0,0,0.06); 
+      background:white; 
+    }
+    .btn { 
+      display:block; 
+      width:100%; 
+      padding:12px; 
+      border-radius:8px; 
+      background:#2b82f6; 
+      color:#fff; 
+      border:none; 
+      cursor:pointer; 
+      font-weight:700; 
+      margin-top:12px;
+      font-size:16px;
+    }
+    .btn-secondary {
+      background:#6c757d;
+    }
+    .btn-secondary:hover {
+      background:#5a6268;
+    }
+    #error-msg { 
+      color:#cc0000; 
+      margin-top:8px; 
+      min-height:18px; 
+      text-align:center;
+      font-size:14px;
+    }
+    #success-msg { 
+      color:#28a745; 
+      margin-top:8px; 
+      min-height:18px; 
+      text-align:center;
+      font-size:14px;
+    }
+    .links { 
+      text-align:center; 
+      margin-top:12px; 
+      font-size:0.95rem; 
+    }
+    input[type="email"], 
+    input[type="password"] { 
+      width:100%; 
+      padding:12px; 
+      margin:8px 0; 
+      border-radius:8px; 
+      border:1px solid #e0e0e0; 
+      box-sizing:border-box;
+    }
+    .forgot-password {
+      text-align:right;
+      margin-bottom:10px;
+    }
+    .forgot-password a {
+      color:#2b82f6;
+      text-decoration:none;
+      font-size:14px;
+    }
+    .forgot-password a:hover {
+      text-decoration:underline;
+    }
+    .reset-instructions {
+      background:#f8f9fa;
+      padding:10px;
+      border-radius:8px;
+      margin-bottom:15px;
+      font-size:14px;
+      color:#666;
+    }
+    .modal {
+      display:none;
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,0.5);
+      z-index:1000;
+      align-items:center;
+      justify-content:center;
+    }
+    .modal-content {
+      background:white;
+      padding:30px;
+      border-radius:12px;
+      max-width:400px;
+      width:90%;
+    }
+    .modal-title {
+      margin-top:0;
+      margin-bottom:20px;
+      text-align:center;
+    }
+    .close-modal {
+      background:none;
+      border:none;
+      font-size:24px;
+      position:absolute;
+      top:10px;
+      right:15px;
+      cursor:pointer;
+      color:#666;
+    }
+    .close-modal:hover {
+      color:#000;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container" id="loginBox">
+    <div class="tabs" role="tablist" aria-label="Login type">
+      <button id="userTab" class="tab-btn active" type="button" aria-selected="true">User Login</button>
+      <button id="workerTab" class="tab-btn" type="button" aria-selected="false">Worker Login</button>
+    </div>
+
+    <h2 id="formTitle" style="text-align:center; margin-bottom:12px;">Login as User</h2>
+
+    <!-- Login Form -->
+    <form id="loginForm" novalidate>
+      <input type="email" name="email" id="loginEmail" placeholder="Email" required />
+      <input type="password" name="password" id="loginPassword" placeholder="Password" required />
+      
+      <div class="forgot-password">
+        <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+      </div>
+
+      <button type="submit" class="btn">Login</button>
+
+      <p id="error-msg"></p>
+      <p id="success-msg"></p>
+
+      <div class="links">
+        <p id="registerText">Don't have an account? <a id="registerLink" href="user-register.html">Register as User</a></p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Password Reset Modal -->
+  <div id="resetModal" class="modal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeResetModal()">&times;</button>
+      <h3 class="modal-title">Reset Password</h3>
+      
+      <!-- Reset Password Form -->
+      <div id="resetForm">
+        <div class="reset-instructions">
+          Enter your email and new password. We'll update your password immediately.
+        </div>
+        <input type="email" id="resetEmail" placeholder="Enter your email" required>
+        <input type="password" id="newPassword" placeholder="New Password (min 6 characters)" required>
+        <input type="password" id="confirmPassword" placeholder="Confirm New Password" required>
+        <button class="btn" onclick="updatePassword()">Reset Password</button>
+        <p id="reset-error-msg" style="color:#cc0000; margin-top:8px; min-height:18px; text-align:center;"></p>
+        <p id="reset-success-msg" style="color:#28a745; margin-top:8px; min-height:18px; text-align:center;"></p>
+      </div>
+      
+      <!-- Success Message -->
+      <div id="resetSuccess" style="display:none; text-align:center;">
+        <div style="font-size:48px; color:#28a745; margin-bottom:20px;">✓</div>
+        <h3>Password Reset Successful!</h3>
+        <p>Your password has been updated. You can now login with your new password.</p>
+        <button class="btn" onclick="closeResetModalAndLogin()">Go to Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/login.js"></script>
+  <script>
+    let currentUserType = 'user'; // 'user' or 'worker'
+
+    // Tab switching
+    document.getElementById('userTab').addEventListener('click', () => {
+      setActiveTab('user');
+      updateRegisterLink('user');
+    });
+    
+    document.getElementById('workerTab').addEventListener('click', () => {
+      setActiveTab('worker');
+      updateRegisterLink('worker');
+    });
+
+    // Forgot password link
+    document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      openResetModal();
+    });
+
+    function setActiveTab(type) {
+      currentUserType = type;
+      
+      // Update tabs
+      document.getElementById('userTab').classList.toggle('active', type === 'user');
+      document.getElementById('userTab').setAttribute('aria-selected', type === 'user');
+      document.getElementById('workerTab').classList.toggle('active', type === 'worker');
+      document.getElementById('workerTab').setAttribute('aria-selected', type === 'worker');
+      
+      // Update form title
+      document.getElementById('formTitle').textContent = type === 'user' ? 'Login as User' : 'Login as Worker';
+    }
+
+    function updateRegisterLink(type) {
+      const registerLink = document.getElementById('registerLink');
+      const registerText = document.getElementById('registerText');
+      
+      if (type === 'user') {
+        registerLink.href = 'user-register.html';
+        registerLink.textContent = 'Register as User';
+        registerText.innerHTML = 'Don\'t have an account? <a id="registerLink" href="user-register.html">Register as User</a>';
+      } else {
+        registerLink.href = 'worker-register.html';
+        registerLink.textContent = 'Register as Worker';
+        registerText.innerHTML = 'Don\'t have an account? <a id="registerLink" href="worker-register.html">Register as Worker</a>';
+      }
+    }
+
+    // Login form submission
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      const errorMsg = document.getElementById('error-msg');
+      const successMsg = document.getElementById('success-msg');
+      
+      // Clear messages
+      errorMsg.textContent = '';
+      successMsg.textContent = '';
+      
+      // Basic validation
+      if (!email || !password) {
+        errorMsg.textContent = 'Please fill in all fields';
+        return;
+      }
+      
+      try {
+        const endpoint = currentUserType === 'user' ? '/api/users/login' : '/api/workers/login';
+        
+        const response = await fetch(`http://localhost:5000${endpoint}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          successMsg.textContent = 'Login successful! Redirecting...';
+          
+          // Store user data
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('role', currentUserType);
+          localStorage.setItem('email', email);
+          localStorage.setItem('userData', JSON.stringify(data.user || data.worker));
+          
+          // Redirect based on role
+          setTimeout(() => {
+            if (currentUserType === 'user') {
+              window.location.href = 'index.html';
+            } else {
+              window.location.href = 'worker-dashboard.html';
+            }
+          }, 1500);
+          
+        } else {
+          errorMsg.textContent = data.message || 'Login failed';
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        errorMsg.textContent = 'Network error. Please try again.';
+      }
+    });
+
+    // Password Reset Functions
+    function openResetModal() {
+      document.getElementById('resetModal').style.display = 'flex';
+      resetForm();
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').style.display = 'none';
+      resetForm();
+    }
+
+    function closeResetModalAndLogin() {
+      closeResetModal();
+      // Clear login form
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function resetForm() {
+      // Show reset form, hide success message
+      document.getElementById('resetForm').style.display = 'block';
+      document.getElementById('resetSuccess').style.display = 'none';
+      
+      // Clear fields and messages
+      document.getElementById('resetEmail').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+      document.getElementById('reset-error-msg').textContent = '';
+      document.getElementById('reset-success-msg').textContent = '';
+    }
+
+    
+  
+    //let currentUserType = 'user';
+
+    // Tab switching and other functions remain the same...
+
+    // Updated updatePassword function with better debugging
+    async function updatePassword() {
+      const email = document.getElementById('resetEmail').value.trim();
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const errorMsg = document.getElementById('reset-error-msg');
+      const successMsg = document.getElementById('reset-success-msg');
+      
+      // Clear messages
+      errorMsg.textContent = '';
+      successMsg.textContent = '';
+      
+      // Validation
+      if (!email) {
+        errorMsg.textContent = 'Please enter your email';
+        return;
+      }
+      
+      if (!newPassword || !confirmPassword) {
+        errorMsg.textContent = 'Please fill in both password fields';
+        return;
+      }
+      
+      if (newPassword.length < 6) {
+        errorMsg.textContent = 'Password must be at least 6 characters';
+        return;
+      }
+      
+      if (newPassword !== confirmPassword) {
+        errorMsg.textContent = 'Passwords do not match';
+        return;
+      }
+      
+      errorMsg.textContent = 'Updating password...';
+      
+      try {
+        const endpoint = currentUserType === 'user' ? '/api/users/reset-password' : '/api/workers/reset-password';
+        const url = `http://localhost:5000${endpoint}`;
+        
+        console.log('Sending reset request to:', url);
+        console.log('Request data:', { email, newPassword });
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ 
+            email: email, 
+            newPassword: newPassword 
+          })
+        });
+        
+        console.log('Response status:', response.status);
+        
+        // Get response text first to check if it's JSON
+        const responseText = await response.text();
+        console.log('Response text:', responseText);
+        
+        let data;
+        try {
+          data = JSON.parse(responseText);
+        } catch (parseError) {
+          console.error('Failed to parse JSON:', parseError);
+          errorMsg.textContent = 'Server returned invalid response';
+          return;
+        }
+        
+        console.log('Response data:', data);
+        
+        if (data.success) {
+          // Show success message in modal
+          document.getElementById('resetForm').style.display = 'none';
+          document.getElementById('resetSuccess').style.display = 'block';
+        } else {
+          errorMsg.textContent = data.message || 'Failed to update password';
+        }
+      } catch (error) {
+        console.error('Reset password error:', error);
+        errorMsg.textContent = 'Network error. Please try again. Check console for details.';
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      updateRegisterLink('user');
+    });
+  
+  </script>
+</body>
+</html>

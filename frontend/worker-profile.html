@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Profile | Home Assist</title>
+  <link rel="stylesheet" href="assets/css/index-style.css">
+  <style>
+    /* Custom header styles for worker dashboard - SAME AS DASHBOARD */
+    #auth-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .user-email {
+      color: #9e5112;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .profile-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    
+    .profile-pic {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #c06014;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    
+    .profile-pic:hover {
+      transform: scale(1.05);
+    }
+    
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      min-width: 150px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-radius: 5px;
+      z-index: 1000;
+      overflow: hidden;
+    }
+    
+    .dropdown a {
+      display: block;
+      padding: 10px 15px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+    
+    .dropdown a:hover {
+      background: #f8f9fa;
+      color: #c06014;
+    }
+    
+    /* Profile Page Styles */
+    .profile-container-page {
+      padding: 40px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      min-height: 70vh;
+    }
+    
+    .profile-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .profile-header h1 {
+      color: #c06014;
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    
+    .profile-header p {
+      color: #666;
+      font-size: 16px;
+    }
+    
+    .profile-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    
+    .profile-cover {
+      background: linear-gradient(135deg, #c06014, #a34f10);
+      height: 120px;
+      position: relative;
+    }
+    
+    .profile-avatar {
+      position: absolute;
+      bottom: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+    
+    .profile-avatar-img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 4px solid white;
+      object-fit: cover;
+      background: white;
+    }
+    
+    .profile-info {
+      padding: 60px 30px 30px;
+      text-align: center;
+    }
+    
+    .profile-name {
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+    .profile-role {
+      color: #c06014;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    
+    .profile-bio {
+      color: #666;
+      max-width: 600px;
+      margin: 0 auto 20px;
+      line-height: 1.5;
+    }
+    
+    .profile-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin: 20px 0;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .stat {
+      text-align: center;
+      min-width: 100px;
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #c06014;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      color: #666;
+      margin-top: 5px;
+    }
+    
+    .edit-btn {
+      background: #c06014;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      transition: background 0.3s;
+      margin-top: 20px;
+    }
+    
+    .edit-btn:hover {
+      background: #a34f10;
+    }
+    
+    .profile-details {
+      padding: 30px;
+      border-top: 1px solid #e0e0e0;
+    }
+    
+    .profile-details h3 {
+      margin-bottom: 20px;
+      color: #333;
+      font-size: 20px;
+    }
+    
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    .detail-group {
+      margin-bottom: 20px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .detail-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .detail-value {
+      font-size: 16px;
+      color: #333;
+      font-weight: bold;
+    }
+    
+    /* Services Tags */
+    .services-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 5px;
+    }
+    
+    .service-tag {
+      background: #c06014;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    /* Modal Styles */
+    .edit-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1001;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .edit-modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    
+    .close-modal {
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #aaa;
+      position: absolute;
+      top: 15px;
+      right: 20px;
+    }
+    
+    .close-modal:hover {
+      color: #000;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #c06014;
+    }
+    
+    .save-btn {
+      background: #28a745;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    
+    .save-btn:hover {
+      background: #218838;
+    }
+    
+    .cancel-btn {
+      background: #6c757d;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    .cancel-btn:hover {
+      background: #5a6268;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .profile-stats {
+        gap: 20px;
+      }
+      
+      .stat {
+        min-width: 80px;
+      }
+      
+      .stat-value {
+        font-size: 20px;
+      }
+      
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      nav ul {
+        gap: 15px;
+      }
+      
+      .profile-name {
+        font-size: 24px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .profile-stats {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+      }
+      
+      .stat {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header/Navbar - SAME AS DASHBOARD -->
+  <header>
+    <div class="logo">Home Assist</div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="worker-dashboard.html">DASHBOARD</a></li>
+        <li><a href="worker-profile.html" style="color: #c06014;">PROFILE</a></li>
+        <li><a href="worker-earnings.html">EARNINGS</a></li>
+      </ul>
+    </nav>
+    <div id="auth-section">
+      <a href="login.html" id="loginLink" style="display: none;">LOGIN</a>
+      <div class="user-info" id="user-info" style="display: none;">
+        <span class="user-email" id="worker-email"></span>
+        <div class="profile-container">
+          <img src="./assets/images/profile.png" alt="Profile" class="profile-pic" id="profile-pic" />
+          <div class="dropdown" id="dropdown">
+            <a href="#" id="logout-link">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="profile-container-page">
+    <div class="profile-header">
+      <h1>My Profile</h1>
+      <p>View and manage your professional information</p>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-cover"></div>
+      <div class="profile-avatar">
+        <img src="./assets/images/default-profile.png" alt="Profile" class="profile-avatar-img" id="profileAvatar">
+      </div>
+      <div class="profile-info">
+        <h2 class="profile-name" id="profileName">Loading...</h2>
+        <div class="profile-role">⭐ Service Professional</div>
+        <p class="profile-bio" id="profileBio">Professional service provider dedicated to quality work and customer satisfaction.</p>
+        
+        <div class="profile-stats">
+          <div class="stat">
+            <div class="stat-value" id="totalJobs">0</div>
+            <div class="stat-label">Jobs Completed</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="avgRating">0</div>
+            <div class="stat-label">Rating</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="totalEarnings">₹0</div>
+            <div class="stat-label">Total Earnings</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="experience">0</div>
+            <div class="stat-label">Years Exp</div>
+          </div>
+        </div>
+        
+        <button class="edit-btn" onclick="openEditModal()">✏️ Edit Profile</button>
+      </div>
+      
+      <div class="profile-details">
+        <h3>📋 Professional Details</h3>
+        <div class="details-grid">
+          <div class="detail-group">
+            <div class="detail-label">Full Name</div>
+            <div class="detail-value" id="fullName">-</div>
+          </div>
+          <div class="detail-group">
+            <div class="detail-label">Email Address</div>
+            <div class="detail-value" id="email">-</div>
+          </div>
+          <div class="detail-group">
+            <div class="detail-label">Phone Number</div>
+            <div class="detail-value" id="contact">-</div>
+          </div>
+          <div class="detail-group">
+            <div class="detail-label">Location</div>
+            <div class="detail-value" id="location">-</div>
+          </div>
+          <div class="detail-group">
+            <div class="detail-label">Services Offered</div>
+            <div class="services-tags" id="servicesList"></div>
+          </div>
+          <div class="detail-group">
+            <div class="detail-label">Gender</div>
+            <div class="detail-value" id="gender">-</div>
+          </div>
+          <div class="detail-group">
+            <div class="detail-label">Member Since</div>
+            <div class="detail-value" id="memberSince">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div id="editModal" class="edit-modal">
+    <div class="edit-modal-content">
+      <span class="close-modal" onclick="closeEditModal()">&times;</span>
+      <h2 style="margin-bottom: 20px;">✏️ Edit Profile</h2>
+      <form id="editProfileForm">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="editFirstName" required>
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="editLastName" required>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="editContact">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="editLocation">
+        </div>
+        <div class="form-group">
+          <label>Experience (Years)</label>
+          <input type="number" id="editExperience" min="0">
+        </div>
+        <div class="form-group">
+          <label>Bio/Description</label>
+          <textarea id="editBio" rows="3" placeholder="Tell customers about yourself"></textarea>
+        </div>
+        <div style="text-align: center;">
+          <button type="submit" class="save-btn">💾 Save Changes</button>
+          <button type="button" class="cancel-btn" onclick="closeEditModal()">❌ Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let currentWorkerData = {};
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const role = localStorage.getItem('role');
+      
+      if (!token || role !== 'worker') {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // Setup header
+      document.getElementById('loginLink').style.display = 'none';
+      const userInfoDiv = document.getElementById('user-info');
+      userInfoDiv.style.display = 'flex';
+      
+      const email = localStorage.getItem('email');
+      if (email) {
+        document.getElementById('worker-email').textContent = email;
+      }
+
+      // Load profile picture if available
+      const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+      if (userData.profilePicture) {
+        document.getElementById('profile-pic').src = `http://localhost:5000/uploads/${userData.profilePicture}`;
+      }
+
+      await loadWorkerProfile();
+      setupProfileDropdown();
+    });
+
+    async function loadWorkerProfile() {
+      const token = localStorage.getItem('token');
+      
+      try {
+        const response = await fetch('http://localhost:5000/api/workers/profile', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        const worker = await response.json();
+        currentWorkerData = worker;
+        
+        document.getElementById('profileName').textContent = `${worker.firstName || ''} ${worker.lastName || ''}`.trim();
+        document.getElementById('fullName').textContent = `${worker.firstName || ''} ${worker.lastName || ''}`.trim();
+        document.getElementById('email').textContent = worker.email || '-';
+        document.getElementById('contact').textContent = worker.contact || 'Not provided';
+        document.getElementById('location').textContent = worker.location || 'Not specified';
+        document.getElementById('gender').textContent = worker.gender || 'Not specified';
+        document.getElementById('experience').textContent = worker.experience || 0;
+        document.getElementById('totalJobs').textContent = worker.totalJobsCompleted || 0;
+        document.getElementById('totalEarnings').textContent = `₹${worker.totalEarnings || 0}`;
+        document.getElementById('avgRating').textContent = (worker.averageRating || 0).toFixed(1);
+        document.getElementById('profileBio').textContent = worker.description || 'Professional service provider dedicated to quality work.';
+        
+        if (worker.createdAt) {
+          const date = new Date(worker.createdAt);
+          document.getElementById('memberSince').textContent = date.toLocaleDateString('en-IN', { year: 'numeric', month: 'long' });
+        }
+        
+        const servicesList = document.getElementById('servicesList');
+        if (worker.services && worker.services.length > 0) {
+          servicesList.innerHTML = worker.services.map(service => 
+            `<span class="service-tag">${service}</span>`
+          ).join('');
+        } else {
+          servicesList.innerHTML = '<span class="service-tag">No services added</span>';
+        }
+        
+        if (worker.profilePicture) {
+          const imgUrl = `http://localhost:5000/uploads/${worker.profilePicture}`;
+          document.getElementById('profileAvatar').src = imgUrl;
+          document.getElementById('profile-pic').src = imgUrl;
+        }
+        
+        document.getElementById('editFirstName').value = worker.firstName || '';
+        document.getElementById('editLastName').value = worker.lastName || '';
+        document.getElementById('editContact').value = worker.contact || '';
+        document.getElementById('editLocation').value = worker.location || '';
+        document.getElementById('editExperience').value = worker.experience || 0;
+        document.getElementById('editBio').value = worker.description || '';
+        
+      } catch (error) {
+        console.error('Error loading profile:', error);
+        alert('Error loading profile');
+      }
+    }
+
+    function openEditModal() {
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const token = localStorage.getItem('token');
+      const updatedData = {
+        firstName: document.getElementById('editFirstName').value,
+        lastName: document.getElementById('editLastName').value,
+        contact: document.getElementById('editContact').value,
+        location: document.getElementById('editLocation').value,
+        experience: parseInt(document.getElementById('editExperience').value),
+        description: document.getElementById('editBio').value
+      };
+      
+      try {
+        const response = await fetch('http://localhost:5000/api/workers/profile', {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(updatedData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          alert('✅ Profile updated successfully!');
+          closeEditModal();
+          await loadWorkerProfile();
+        } else {
+          alert(result.message || 'Failed to update profile');
+        }
+      } catch (error) {
+        console.error('Error updating profile:', error);
+        alert('Error updating profile');
+      }
+    });
+
+    function setupProfileDropdown() {
+      const profilePic = document.getElementById('profile-pic');
+      const dropdown = document.getElementById('dropdown');
+      const logoutLink = document.getElementById('logout-link');
+
+      if (profilePic && dropdown) {
+        profilePic.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!profilePic.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = 'none';
+          }
+        });
+      }
+
+      if (logoutLink) {
+        logoutLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          localStorage.clear();
+          window.location.href = 'index.html';
+        });
+      }
+    }
+  </script>
+</body>
+</html>

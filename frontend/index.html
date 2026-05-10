@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Assist</title>
+  <link rel="stylesheet" href="assets/css/index-style.css">
+  <style>
+    /* Custom styles for profile section */
+    #auth-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .user-email {
+      color: #333;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .profile-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    
+    .profile-pic {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #c06014;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    
+    .profile-pic:hover {
+      transform: scale(1.05);
+    }
+    
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      min-width: 150px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-radius: 5px;
+      z-index: 1000;
+      overflow: hidden;
+    }
+    
+    .dropdown a {
+      display: block;
+      padding: 10px 15px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+    
+    .dropdown a:hover {
+      background: #f8f9fa;
+      color: #c06014;
+    }
+    
+    #loginLink {
+      display: inline-block;
+      padding: 8px 20px;
+      background: #c06014;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    
+    #loginLink:hover {
+      background: #a34f10;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header/Navbar -->
+  <header>
+    <div class="logo">Home Assist</div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#home">HOME</a></li>
+        <li><a href="#about">ABOUT</a></li>
+        <li><a href="#services">SERVICES</a></li>
+        <li><a href="#feedback">FEEDBACK</a></li>
+        <li><a href="user-bookings.html">BOOKINGS</a></li>
+      </ul>
+    </nav>
+    <div id="auth-section">
+      <!-- Login Button (hidden when logged in) -->
+      <a href="login.html" id="loginLink">LOGIN</a>
+      
+      <!-- User Info with Email and Profile (shown when logged in) -->
+      <div class="user-info" id="user-info" style="display:none;">
+        <span class="user-email" id="user-email-display"></span>
+        <div class="profile-container">
+          <img src="./assets/images/profile.png" alt="Profile" class="profile-pic" id="profile-pic" />
+          <div class="dropdown" id="dropdown">
+            
+            <a href="#" id="logout-link">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <h4>WELCOME TO HOME ASSIST</h4>
+      <h1>Best Home Services</h1>
+      <p>Busy Home Owners can always find trusted service providers for all household needs.</p>
+      <a href="#services" class="btn">Explore Services</a>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="about">
+    <!-- Left Side Image -->
+    <div class="about-image">
+      <img src="./assets/images/about.jpg" alt="Home Services">
+    </div>
+
+    <!-- Right Side Text -->
+    <div class="about-content">
+      <h2>About Home Assist</h2>
+      <p>
+        At <strong>Home Assist</strong>, we provide reliable and affordable home services, 
+        including cleaning, plumbing, electrical, and painting. 
+        Our mission is to make life easier for busy homeowners by offering 
+        professional help right at your doorstep.
+      </p>
+      <p>
+        With a team of trained experts and a commitment to quality service, 
+        we ensure that your home remains a comfortable and safe place. 
+        Customer satisfaction is our top priority.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="services">
+    <h2>Our Services</h2>
+    <p>Explore our wide range of home services tailored to your needs.</p>
+
+    <div class="services-container">
+      
+      <!-- In the services section, update each book button -->
+    <div class="service-card">
+      <img src="assets/images/cleaning.jpg" alt="Cleaning Service">
+      <h3>House Cleaning</h3>
+      <p>Professional cleaning for every corner of your home.</p>
+      <a href="service-workers.html?service=Cleaning" class="book-btn">Explore →</a>
+    </div>
+
+    <div class="service-card">
+      <img src="assets/images/plumber.jpg" alt="Plumbing Service">
+      <h3>Plumbing</h3>
+      <p>Expert plumbers available for repairs and installations.</p>
+      <a href="service-workers.html?service=Plumbing" class="book-btn">Explore →</a>
+    </div>
+
+    <div class="service-card">
+      <img src="assets/images/electrician.jpg" alt="Electrician Service">
+      <h3>Electrical Works</h3>
+      <p>Skilled electricians to fix and maintain electrical systems.</p>
+      <a href="service-workers.html?service=Electrical" class="book-btn">Explore →</a>
+    </div>
+
+    <div class="service-card">
+      <img src="assets/images/painting.jpg" alt="Painting Service">
+      <h3>Painting</h3>
+      <p>High-quality painting services for your home or office.</p>
+      <a href="service-workers.html?service=Painting" class="book-btn">Explore →</a>
+    </div>
+
+    <div class="service-card">
+      <img src="assets/images/carpenter.jpg" alt="Carpentry Service">
+      <h3>Carpentry</h3>
+      <p>Custom furniture and woodwork solutions from experts.</p>
+      <a href="service-workers.html?service=Carpentry" class="book-btn">Explore →</a>
+    </div>
+
+    <div class="service-card">
+      <img src="assets/images/garden.jpg" alt="Appliance Repair">
+      <h3>Appliance Repair</h3>
+      <p>Quick and reliable repairs for all household appliances.</p>
+      <a href="service-workers.html?service=Appliance Repair" class="book-btn">Explore →</a>
+    </div>
+    </div>
+  </section>
+
+  <!-- Feedback Section -->
+  <section id="feedback" class="feedback">
+    <h2>What Our Clients Say</h2>
+    <div class="feedback-container">
+      <div class="feedback-card">
+        <p>"Amazing service! The cleaners were professional and quick."</p>
+        <h4>- Ramesh K.</h4>
+      </div>
+      <div class="feedback-card">
+        <p>"Very reliable plumbers. Fixed my water leakage in no time."</p>
+        <h4>- Priya M.</h4>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Home Assist. All rights reserved.</p>
+  </footer>
+
+  <script src="assets/js/index.js"></script>
+  <script>
+    // Check if user is logged in
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      const role = localStorage.getItem('role');
+      const email = localStorage.getItem('email');
+      
+      const loginLink = document.getElementById('loginLink');
+      const userInfoDiv = document.getElementById('user-info');
+      const userEmailDisplay = document.getElementById('user-email-display');
+      const profilePic = document.getElementById('profile-pic');
+      const dropdown = document.getElementById('dropdown');
+      const logoutLink = document.getElementById('logout-link');
+      
+      if (token && role === 'user' && email) {
+        // User is logged in, show user info and hide login link
+        loginLink.style.display = 'none';
+        userInfoDiv.style.display = 'flex';
+        userEmailDisplay.textContent = email;
+        
+        // Load user data for profile picture
+        try {
+          const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+          // If user has a profile picture, load it (though users might not have one in your system)
+          if (userData.profilePicture) {
+            profilePic.src = `http://localhost:5000/uploads/${userData.profilePicture}`;
+          }
+        } catch (e) {
+          console.error('Error loading user data:', e);
+        }
+        
+        // Setup dropdown functionality
+        if (profilePic && dropdown) {
+          profilePic.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+          });
+          
+          // Close dropdown when clicking outside
+          document.addEventListener('click', (e) => {
+            if (!profilePic.contains(e.target) && !dropdown.contains(e.target)) {
+              dropdown.style.display = 'none';
+            }
+          });
+        }
+        
+        // Logout functionality
+        if (logoutLink) {
+          logoutLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('token');
+            localStorage.removeItem('role');
+            localStorage.removeItem('email');
+            localStorage.removeItem('userData');
+            window.location.href = 'index.html';
+          });
+        }
+      } else {
+        // User is not logged in, show login link
+        loginLink.style.display = 'inline-block';
+        userInfoDiv.style.display = 'none';
+      }
+    });
+  </script>
+
+</body>
+</html>

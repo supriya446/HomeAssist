@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Dashboard | Home Assist</title>
+  <link rel="stylesheet" href="assets/css/index-style.css">
+  <style>
+    /* Custom header styles for worker dashboard */
+    #auth-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .user-email {
+      color: #9e5112;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .profile-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    
+    .profile-pic {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #c06014;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    
+    .profile-pic:hover {
+      transform: scale(1.05);
+    }
+    
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      min-width: 150px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-radius: 5px;
+      z-index: 1000;
+      overflow: hidden;
+    }
+    
+    .dropdown a {
+      display: block;
+      padding: 10px 15px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+    
+    .dropdown a:hover {
+      background: #f8f9fa;
+      color: #c06014;
+    }
+    
+    /* Dashboard styles */
+    .dashboard-container {
+      padding: 40px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      min-height: 70vh;
+    }
+    
+    .dashboard-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .dashboard-header h1 {
+      color: #c06014;
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+    
+    .welcome-text {
+      color: #666;
+      font-size: 18px;
+    }
+    
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      border-top: 4px solid #c06014;
+    }
+    
+    .stat-icon {
+      font-size: 40px;
+      margin-bottom: 15px;
+      color: #c06014;
+    }
+    
+    .stat-number {
+      font-size: 32px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    
+    .stat-label {
+      color: #666;
+      font-size: 16px;
+    }
+    
+    .bookings-section {
+      background: white;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .section-title {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 25px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .bookings-list {
+      display: grid;
+      gap: 20px;
+    }
+    
+    .booking-item {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      border-left: 4px solid #c06014;
+    }
+    
+    .booking-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .service-name {
+      font-size: 20px;
+      color: #333;
+      font-weight: bold;
+    }
+    
+    .status-badge {
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    
+    .status-pending { background: #ffc107; color: #333; }
+    .status-accepted { background: #28a745; color: white; }
+    .status-rejected { background: #dc3545; color: white; }
+    .status-completed { background: #17a2b8; color: white; }
+    
+    .booking-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .detail-label {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    
+    .detail-value {
+      font-size: 16px;
+      color: #333;
+      font-weight: bold;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .action-btn {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+    
+    .accept-btn {
+      background: #28a745;
+      color: white;
+    }
+    
+    .accept-btn:hover {
+      background: #218838;
+      transform: translateY(-2px);
+    }
+    
+    .reject-btn {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .reject-btn:hover {
+      background: #c82333;
+      transform: translateY(-2px);
+    }
+    
+    .complete-btn {
+      background: #17a2b8;
+      color: white;
+    }
+    
+    .complete-btn:hover {
+      background: #138496;
+      transform: translateY(-2px);
+    }
+    
+    .no-bookings {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      grid-column: 1/-1;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      grid-column: 1/-1;
+    }
+    
+    .amount-display {
+      background: #d4edda;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      font-weight: bold;
+      color: #155724;
+    }
+    
+    .review-display {
+      background: #fff3cd;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      border-left: 3px solid #ffc107;
+    }
+    
+    .review-stars {
+      color: #ffc107;
+      font-size: 18px;
+    }
+    
+    .review-comment {
+      margin-top: 5px;
+      font-style: italic;
+      color: #856404;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header/Navbar -->
+  <header>
+    <div class="logo">Home Assist</div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="worker-dashboard.html" style="color: #c06014;">DASHBOARD</a></li>
+        <li><a href="worker-profile.html">PROFILE</a></li>
+        <li><a href="worker-earnings.html">EARNINGS</a></li>
+      </ul>
+    </nav>
+    <div id="auth-section">
+      <a href="login.html" id="loginLink" style="display: none;">LOGIN</a>
+      <div class="user-info" id="user-info" style="display: none;">
+        <span class="user-email" id="worker-email"></span>
+        <div class="profile-container">
+          <img src="./assets/images/profile.png" alt="Profile" class="profile-pic" id="profile-pic" />
+          <div class="dropdown" id="dropdown">
+            <a href="#" id="logout-link">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-container">
+    <div class="dashboard-header">
+      <h1 id="welcomeMessage">Worker Dashboard</h1>
+      <p class="welcome-text" id="welcomeText">Manage your bookings and services</p>
+    </div>
+    
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-number" id="totalBookings">0</div>
+        <div class="stat-label">Total Bookings</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-number" id="pendingBookings">0</div>
+        <div class="stat-label">Pending Bookings</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-number" id="totalEarnings">₹0</div>
+        <div class="stat-label">Total Earnings</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-number" id="rating">4.5</div>
+        <div class="stat-label">Rating</div>
+      </div>
+    </div>
+    
+    <div class="bookings-section">
+      <h2 class="section-title">Recent Bookings</h2>
+      <div id="bookingsList" class="bookings-list">
+        <div class="loading">
+          <p>Loading your bookings...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/index.js"></script>
+  <script>
+    let workerBookings = [];
+
+    // Load worker data on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const role = localStorage.getItem('role');
+      
+      if (!token || role !== 'worker') {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      // Hide login link and show user info with profile
+      document.getElementById('loginLink').style.display = 'none';
+      const userInfoDiv = document.getElementById('user-info');
+      userInfoDiv.style.display = 'flex';
+      
+      // Set worker email
+      const email = localStorage.getItem('email');
+      if (email) {
+        document.getElementById('worker-email').textContent = email;
+      }
+
+      // Set welcome message
+      const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+      if (userData.firstName) {
+        document.getElementById('welcomeMessage').textContent = `Welcome, ${userData.firstName}!`;
+      }
+
+      // Load profile picture if available
+      if (userData.profilePicture) {
+        document.getElementById('profile-pic').src = `http://localhost:5000/uploads/${userData.profilePicture}`;
+      }
+
+      // Load worker bookings
+      await loadWorkerBookings();
+      
+      // Set up auto-refresh every 30 seconds
+      setInterval(loadWorkerBookings, 30000);
+
+      // Setup profile dropdown and logout functionality
+      setupProfileDropdown();
+    });
+
+    // Setup profile dropdown functionality
+    function setupProfileDropdown() {
+      const profilePic = document.getElementById('profile-pic');
+      const dropdown = document.getElementById('dropdown');
+      const logoutLink = document.getElementById('logout-link');
+
+      if (profilePic && dropdown) {
+        // Toggle dropdown on profile click
+        profilePic.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!profilePic.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = 'none';
+          }
+        });
+      }
+
+      // Logout functionality
+      if (logoutLink) {
+        logoutLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          logout();
+        });
+      }
+    }
+
+    // Load worker bookings
+    async function loadWorkerBookings() {
+      const token = localStorage.getItem('token');
+      
+      try {
+        const response = await fetch('http://localhost:5000/api/bookings/worker', {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          workerBookings = data.bookings;
+          displayBookings(workerBookings);
+          updateStats(workerBookings);
+        } else {
+          console.error('Failed to load bookings:', data.message);
+          document.getElementById('bookingsList').innerHTML = 
+            '<div class="no-bookings">Error loading bookings</div>';
+        }
+      } catch (error) {
+        console.error('Error loading bookings:', error);
+        document.getElementById('bookingsList').innerHTML = 
+          '<div class="no-bookings">Error loading bookings. Please try again.</div>';
+      }
+    }
+
+    // Display bookings
+    function displayBookings(bookings) {
+      const container = document.getElementById('bookingsList');
+      
+      if (!bookings || bookings.length === 0) {
+        container.innerHTML = '<div class="no-bookings">No bookings yet</div>';
+        return;
+      }
+      
+      // Show only recent bookings (last 10)
+      const recentBookings = bookings.slice(0, 10);
+      
+      container.innerHTML = '';
+      
+      recentBookings.forEach(booking => {
+        const user = booking.userId;
+        const bookingDate = new Date(booking.date).toLocaleDateString('en-IN', {
+          weekday: 'short',
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+        
+        let actionButtons = '';
+        let amountInfo = '';
+        let reviewInfo = '';
+        
+        if (booking.status === 'pending') {
+          actionButtons = `
+            <button class="action-btn accept-btn" onclick="updateBookingStatus('${booking._id}', 'accepted')">
+              Accept
+            </button>
+            <button class="action-btn reject-btn" onclick="updateBookingStatus('${booking._id}', 'rejected')">
+              Reject
+            </button>
+          `;
+        } else if (booking.status === 'accepted') {
+          actionButtons = `
+            <button class="action-btn complete-btn" onclick="completeBooking('${booking._id}')">
+              Mark as Completed
+            </button>
+          `;
+        } else if (booking.status === 'completed') {
+          // Show amount if completed
+          if (booking.amount > 0) {
+            amountInfo = `
+              <div class="amount-display">
+                💰 Amount Received: ₹${booking.amount}
+              </div>
+            `;
+          }
+          
+          // Show review if customer has reviewed
+          if (booking.customerReview && booking.customerReview.rating > 0) {
+            const stars = '⭐'.repeat(booking.customerReview.rating);
+            reviewInfo = `
+              <div class="review-display">
+                <div class="review-stars">${stars} (${booking.customerReview.rating}/5)</div>
+                ${booking.customerReview.comment ? `
+                  <div class="review-comment">"${booking.customerReview.comment}"</div>
+                ` : ''}
+              </div>
+            `;
+          }
+        }
+        
+        const bookingItem = document.createElement('div');
+        bookingItem.className = 'booking-item';
+        bookingItem.innerHTML = `
+          <div class="booking-header">
+            <div class="service-name">${booking.serviceType}</div>
+            <div class="status-badge status-${booking.status}">
+              ${booking.status.toUpperCase()}
+            </div>
+          </div>
+          
+          <div class="booking-details">
+            <div class="detail-item">
+              <span class="detail-label">Customer</span>
+              <span class="detail-value">${user.firstName} ${user.lastName}</span>
+            </div>
+            
+            <div class="detail-item">
+              <span class="detail-label">Date & Time</span>
+              <span class="detail-value">${bookingDate} at ${booking.time}</span>
+            </div>
+            
+            <div class="detail-item">
+              <span class="detail-label">Contact</span>
+              <span class="detail-value">${user.contact || 'N/A'}</span>
+            </div>
+            
+            <div class="detail-item">
+              <span class="detail-label">Email</span>
+              <span class="detail-value">${user.email}</span>
+            </div>
+          </div>
+          
+          <p><strong>Address:</strong> ${booking.address}</p>
+          <p><strong>Description:</strong> ${booking.description}</p>
+          
+          ${amountInfo}
+          ${reviewInfo}
+          
+          <div class="action-buttons">
+            ${actionButtons}
+          </div>
+        `;
+        
+        container.appendChild(bookingItem);
+      });
+    }
+
+    // Complete booking (asks for amount)
+    async function completeBooking(bookingId) {
+      const amount = prompt('Enter the amount received for this service (in ₹):');
+      
+      if (!amount || isNaN(amount) || amount <= 0) {
+        alert('Please enter a valid amount');
+        return;
+      }
+      
+      await updateBookingStatus(bookingId, 'completed', parseFloat(amount));
+    }
+
+    // Update booking status
+    async function updateBookingStatus(bookingId, status, amount = null) {
+      const token = localStorage.getItem('token');
+      
+      const requestBody = { status };
+      if (amount) {
+        requestBody.amount = amount;
+      }
+      
+      try {
+        const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/status`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          if (status === 'completed' && amount) {
+            showNotification(`✅ Booking completed! ₹${amount} added to your earnings`, 'success');
+          } else if (status === 'accepted') {
+            showNotification(`✅ Booking accepted!`, 'success');
+          } else if (status === 'rejected') {
+            showNotification(`❌ Booking rejected`, 'info');
+          }
+          
+          // Reload bookings to show updated status
+          await loadWorkerBookings();
+        } else {
+          showNotification(data.message || 'Failed to update booking', 'error');
+        }
+      } catch (error) {
+        console.error('Error updating booking:', error);
+        showNotification('Error updating booking', 'error');
+      }
+    }
+
+    // Update statistics
+    function updateStats(bookings) {
+      if (!bookings || !Array.isArray(bookings)) {
+        console.error('Invalid bookings data:', bookings);
+        return;
+      }
+      
+      const totalBookings = bookings.length;
+      const pendingBookings = bookings.filter(b => b.status === 'pending').length;
+      const completedBookings = bookings.filter(b => b.status === 'completed').length;
+      
+      // Calculate total earnings from completed bookings
+      const totalEarnings = bookings
+        .filter(b => b.status === 'completed' && b.amount)
+        .reduce((sum, booking) => sum + (booking.amount || 0), 0);
+      
+      // Calculate average rating from worker's completed bookings with reviews
+      const reviewedBookings = bookings.filter(b => 
+        b.status === 'completed' && 
+        b.customerReview && 
+        b.customerReview.rating > 0
+      );
+      
+      let averageRating = 4.5; // Default rating
+      if (reviewedBookings.length > 0) {
+        const totalRating = reviewedBookings.reduce((sum, booking) => 
+          sum + booking.customerReview.rating, 0
+        );
+        averageRating = totalRating / reviewedBookings.length;
+      }
+      
+      // Update DOM
+      document.getElementById('totalBookings').textContent = totalBookings;
+      document.getElementById('pendingBookings').textContent = pendingBookings;
+      document.getElementById('totalEarnings').textContent = `₹${totalEarnings}`;
+      document.getElementById('rating').textContent = averageRating.toFixed(1);
+      
+      // Update welcome message
+      if (pendingBookings > 0) {
+        document.getElementById('welcomeText').textContent = 
+          `You have ${pendingBookings} pending booking${pendingBookings !== 1 ? 's' : ''} to review`;
+      } else if (completedBookings > 0) {
+        document.getElementById('welcomeText').textContent = 
+          `You have completed ${completedBookings} jobs and earned ₹${totalEarnings}`;
+      } else {
+        document.getElementById('welcomeText').textContent = 
+          'No bookings yet. Your services will appear here when customers book you';
+      }
+    }
+
+    // Show notification
+    function showNotification(message, type) {
+      // Remove existing notifications
+      const existingNotifications = document.querySelectorAll('.custom-notification');
+      existingNotifications.forEach(n => n.remove());
+      
+      const notification = document.createElement('div');
+      notification.className = 'custom-notification';
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 5px;
+        color: white;
+        font-weight: bold;
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      `;
+      
+      if (type === 'success') {
+        notification.style.background = '#28a745';
+      } else if (type === 'error') {
+        notification.style.background = '#dc3545';
+      } else {
+        notification.style.background = '#17a2b8';
+      }
+      
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      // Auto-remove after 5 seconds
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.style.animation = 'slideOut 0.3s ease';
+          setTimeout(() => {
+            if (notification.parentNode) notification.remove();
+          }, 300);
+        }
+      }, 5000);
+      
+      // Add CSS animations if not already added
+      if (!document.getElementById('notification-styles')) {
+        const style = document.createElement('style');
+        style.id = 'notification-styles';
+        style.textContent = `
+          @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+          }
+          @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+          }
+        `;
+        document.head.appendChild(style);
+      }
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('role');
+      localStorage.removeItem('email');
+      localStorage.removeItem('userData');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

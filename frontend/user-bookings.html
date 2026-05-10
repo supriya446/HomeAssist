@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings | Home Assist</title>
+  <link rel="stylesheet" href="assets/css/index-style.css">
+  <style>
+    .bookings-page {
+      padding: 40px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+      min-height: 70vh;
+    }
+    
+    .page-title {
+      text-align: center;
+      color: #c06014;
+      font-size: 36px;
+      margin-bottom: 30px;
+    }
+    
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .filter-btn {
+      padding: 8px 20px;
+      background: #f0f0f0;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+    
+    .filter-btn.active {
+      background: #c06014;
+      color: white;
+    }
+    
+    .filter-btn:hover:not(.active) {
+      background: #e0e0e0;
+    }
+    
+    .bookings-container {
+      display: grid;
+      gap: 20px;
+    }
+    
+    .booking-card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-left: 4px solid #c06014;
+    }
+    
+    .booking-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .service-type {
+      font-size: 20px;
+      color: #333;
+      font-weight: bold;
+    }
+    
+    .status-badge {
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    
+    .status-pending { background: #ffc107; color: #333; }
+    .status-accepted { background: #28a745; color: white; }
+    .status-rejected { background: #dc3545; color: white; }
+    .status-completed { background: #17a2b8; color: white; }
+    .status-cancelled { background: #6c757d; color: white; }
+    
+    .booking-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .detail-label {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    
+    .detail-value {
+      font-size: 16px;
+      color: #333;
+      font-weight: bold;
+    }
+    
+    .worker-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #e0e0e0;
+    }
+    
+    .worker-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #c06014;
+    }
+    
+    .worker-details h4 {
+      margin: 0;
+      color: #333;
+      font-size: 18px;
+    }
+    
+    .worker-details p {
+      margin: 5px 0 0;
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .status-message {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 5px;
+      font-weight: bold;
+      background: #f8f9fa;
+    }
+    
+    .amount-info {
+      background: #d4edda;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      color: #155724;
+      font-weight: bold;
+    }
+    
+    .review-info {
+      background: #fff3cd;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 10px 0;
+      border-left: 3px solid #ffc107;
+    }
+    
+    .review-stars {
+      color: #ffc107;
+      font-size: 18px;
+    }
+    
+    .review-comment {
+      margin-top: 5px;
+      font-style: italic;
+      color: #856404;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .action-btn {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+    
+    .cancel-btn {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .cancel-btn:hover {
+      background: #c82333;
+      transform: translateY(-2px);
+    }
+    
+    .review-btn {
+      background: #ffc107;
+      color: #333;
+    }
+    
+    .review-btn:hover {
+      background: #e0a800;
+      transform: translateY(-2px);
+    }
+    
+    .contact-btn {
+      background: #17a2b8;
+      color: white;
+    }
+    
+    .contact-btn:hover {
+      background: #138496;
+      transform: translateY(-2px);
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+      grid-column: 1/-1;
+    }
+    
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      grid-column: 1/-1;
+    }
+    
+    .no-bookings-btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 30px;
+      background: #c06014;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    
+    .no-bookings-btn:hover {
+      background: #a34f10;
+    }
+    
+    /* Notification styles */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 5px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .notification.success {
+      background: #28a745;
+    }
+    
+    .notification.error {
+      background: #dc3545;
+    }
+    
+    .notification.info {
+      background: #17a2b8;
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes slideOut {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(100%); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header/Navbar -->
+  <header>
+    <div class="logo">Home Assist</div>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">HOME</a></li>
+        <li><a href="index.html#about">ABOUT</a></li>
+        <li><a href="index.html#services">SERVICES</a></li>
+        <li><a href="index.html#feedback">FEEDBACK</a></li>
+        <li><a href="user-bookings.html" style="color: #c06014;">MY BOOKINGS</a></li>
+      </ul>
+    </nav>
+    <div id="auth-section">
+      <a href="login.html" id="loginLink">LOGIN</a>
+      <div class="user-info">
+        <span id="user-email"></span>
+      </div>
+      <div class="profile-container" id="profile-container" style="display:none;">
+        <img src="./assets/images/profile.png" alt="Profile" class="profile-pic" id="profile-pic" />
+        <div class="dropdown" id="dropdown">
+          
+          <a href="#" id="logout-link">Logout</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="bookings-page">
+    <h1 class="page-title">My Bookings</h1>
+    
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterBookings('all')">All Bookings</button>
+      <button class="filter-btn" onclick="filterBookings('pending')">Pending</button>
+      <button class="filter-btn" onclick="filterBookings('accepted')">Accepted</button>
+      <button class="filter-btn" onclick="filterBookings('rejected')">Rejected</button>
+      <button class="filter-btn" onclick="filterBookings('completed')">Completed</button>
+    </div>
+    
+    <div id="bookingsContainer" class="bookings-container">
+      <div class="loading">
+        <p>Loading your bookings...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/index.js"></script>
+  <script>
+  let allBookings = [];
+  let currentFilter = 'all';
+
+  // Load bookings on page load
+  document.addEventListener('DOMContentLoaded', async () => {
+    const token = localStorage.getItem('token');
+    const role = localStorage.getItem('role');
+    
+    if (!token || role !== 'user') {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    await loadBookings();
+    
+    // Set up auto-refresh every 30 seconds
+    setInterval(loadBookings, 30000);
+  });
+
+  async function loadBookings() {
+    const token = localStorage.getItem('token');
+    
+    try {
+      const response = await fetch('http://localhost:5000/api/bookings/user', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+      console.log('Bookings response:', data);
+
+      if (data.success) {
+        allBookings = data.bookings;
+        filterBookings(currentFilter);
+        
+        // Show notification if there are new pending bookings
+        const pendingCount = allBookings.filter(b => b.status === 'pending').length;
+        if (pendingCount > 0) {
+          showNotification(`You have ${pendingCount} booking${pendingCount > 1 ? 's' : ''} waiting for response`, 'info');
+        }
+      } else {
+        showEmptyState(data.message || 'No bookings found');
+      }
+    } catch (error) {
+      console.error('Error loading bookings:', error);
+      showEmptyState('Error loading bookings. Please try again.');
+    }
+  }
+
+  function filterBookings(status) {
+    currentFilter = status;
+    
+    // Update active filter button
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    
+    // Find the clicked button
+    const clickedBtn = event ? event.target : document.querySelector(`.filter-btn[onclick*="${status}"]`);
+    if (clickedBtn) {
+      clickedBtn.classList.add('active');
+    }
+    
+    let filteredBookings = allBookings;
+    
+    if (status !== 'all') {
+      filteredBookings = allBookings.filter(booking => booking.status === status);
+    }
+    
+    displayBookings(filteredBookings);
+  }
+
+  function displayBookings(bookings) {
+    const container = document.getElementById('bookingsContainer');
+    
+    if (!bookings || bookings.length === 0) {
+      if (currentFilter === 'all') {
+        showEmptyState('You have no bookings yet. Book a service to get started!');
+      } else {
+        showEmptyState(`No ${currentFilter} bookings found`);
+      }
+      return;
+    }
+    
+    container.innerHTML = '';
+    
+    bookings.forEach(booking => {
+      // Check if worker data exists
+      if (!booking.workerId) {
+        console.error('Worker data missing for booking:', booking._id);
+        return;
+      }
+      
+      const worker = booking.workerId;
+      const profilePic = worker.profilePicture 
+        ? `http://localhost:5000/uploads/${worker.profilePicture}`
+        : 'assets/images/default-profile.png';
+      
+      const bookingDate = new Date(booking.date).toLocaleDateString('en-IN', {
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+      
+      const createdAt = new Date(booking.createdAt).toLocaleDateString('en-IN');
+      const updatedAt = new Date(booking.updatedAt).toLocaleDateString('en-IN');
+      
+      // Status message based on booking status
+      let statusMessage = '';
+      let statusClass = '';
+      let amountInfo = '';
+      let reviewInfo = '';
+      let actionButtons = '';
+      
+      switch(booking.status) {
+        case 'pending':
+          statusMessage = '⏳ Waiting for worker to respond';
+          statusClass = 'status-pending';
+          actionButtons = `
+            <button class="action-btn cancel-btn" onclick="cancelBooking('${booking._id}')">
+              Cancel Booking
+            </button>
+          `;
+          break;
+          
+        case 'accepted':
+          statusMessage = '✅ Booking accepted by worker';
+          statusClass = 'status-accepted';
+          actionButtons = `
+            <button class="action-btn cancel-btn" onclick="cancelBooking('${booking._id}')">
+              Cancel Booking
+            </button>
+            <button class="action-btn contact-btn" onclick="contactWorker('${worker._id}')">
+              Contact Worker
+            </button>
+          `;
+          break;
+          
+        case 'rejected':
+          statusMessage = '❌ Booking rejected by worker';
+          statusClass = 'status-rejected';
+          break;
+          
+        case 'completed':
+          statusMessage = '✅ Service completed by worker';
+          statusClass = 'status-completed';
+          
+          // Show amount if entered by worker
+          if (booking.amount > 0) {
+            amountInfo = `
+              <div class="amount-info">
+                💰 Service Amount: ₹${booking.amount}
+              </div>
+            `;
+          }
+          
+          // Check if customer has reviewed
+          if (booking.customerReview && booking.customerReview.rating > 0) {
+            const stars = '⭐'.repeat(booking.customerReview.rating);
+            reviewInfo = `
+              <div class="review-info">
+                <div class="review-stars">${stars} (${booking.customerReview.rating}/5)</div>
+                ${booking.customerReview.comment ? `
+                  <div class="review-comment">"${booking.customerReview.comment}"</div>
+                ` : ''}
+              </div>
+            `;
+          } else {
+            // Show review button if service is completed but not reviewed
+            actionButtons = `
+              <button class="action-btn review-btn" onclick="submitReview('${booking._id}')">
+                Rate & Review Service
+              </button>
+              <button class="action-btn contact-btn" onclick="contactWorker('${worker._id}')">
+                Contact Worker
+              </button>
+            `;
+          }
+          break;
+          
+        case 'cancelled':
+          statusMessage = '❌ Booking cancelled';
+          statusClass = 'status-cancelled';
+          break;
+      }
+      
+      const bookingCard = document.createElement('div');
+      bookingCard.className = 'booking-card';
+      bookingCard.innerHTML = `
+        <div class="booking-header">
+          <div class="service-type">${booking.serviceType}</div>
+          <div class="status-badge ${statusClass}">${booking.status.toUpperCase()}</div>
+        </div>
+        
+        <div class="status-message">
+          ${statusMessage}
+        </div>
+        
+        ${amountInfo}
+        ${reviewInfo}
+        
+        <div class="booking-details">
+          <div class="detail-item">
+            <span class="detail-label">Date & Time</span>
+            <span class="detail-value">${bookingDate} at ${booking.time}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Address</span>
+            <span class="detail-value">${booking.address}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Contact</span>
+            <span class="detail-value">${booking.contactNumber}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Booked on</span>
+            <span class="detail-value">${createdAt}</span>
+          </div>
+        </div>
+        
+        <p><strong>Description:</strong> ${booking.description}</p>
+        
+        <div class="worker-info">
+          <img src="${profilePic}" alt="${worker.name || 'Worker'}" class="worker-avatar">
+          <div class="worker-details">
+            <h4>${worker.name || 'Worker'}</h4>
+            <p>${worker.services ? worker.services.join(', ') : 'Service'} | ${worker.location || 'Location not specified'}</p>
+            <p>Experience: ${worker.experience || 0} years | Email: ${worker.email || 'N/A'}</p>
+          </div>
+        </div>
+        
+        ${actionButtons ? `
+          <div class="action-buttons">
+            ${actionButtons}
+          </div>
+        ` : ''}
+      `;
+      
+      container.appendChild(bookingCard);
+    });
+  }
+
+  // Submit review for completed booking
+  async function submitReview(bookingId) {
+    const rating = prompt('Rate the service (1-5 stars):');
+    if (!rating || isNaN(rating) || rating < 1 || rating > 5) {
+      alert('Please enter a valid rating between 1 and 5');
+      return;
+    }
+    
+    const comment = prompt('Optional: Add a comment about the service:');
+    
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('Session expired. Please login again.');
+      window.location.href = 'login.html';
+      return;
+    }
+    
+    try {
+      const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/review`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ 
+          rating: parseFloat(rating),
+          comment: comment || ''
+        })
+      });
+
+      const data = await response.json();
+      console.log('Review response:', data);
+
+      if (data.success) {
+        showNotification('Thank you for your review!', 'success');
+        await loadBookings(); // Reload bookings to show the review
+      } else {
+        showNotification(data.message || 'Failed to submit review', 'error');
+      }
+    } catch (error) {
+      console.error('Error submitting review:', error);
+      showNotification('Error submitting review. Please try again.', 'error');
+    }
+  }
+
+  // Cancel booking
+  async function cancelBooking(bookingId) {
+    if (!confirm('Are you sure you want to cancel this booking?')) {
+      return;
+    }
+    
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('Session expired. Please login again.');
+      window.location.href = 'login.html';
+      return;
+    }
+    
+    try {
+      const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/cancel`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const data = await response.json();
+      console.log('Cancel response:', data);
+
+      if (data.success) {
+        showNotification('Booking cancelled successfully', 'success');
+        await loadBookings(); // Reload bookings
+      } else {
+        showNotification(data.message || 'Failed to cancel booking', 'error');
+      }
+    } catch (error) {
+      console.error('Error cancelling booking:', error);
+      showNotification('Error cancelling booking. Please try again.', 'error');
+    }
+  }
+
+  
+
+  function showEmptyState(message) {
+    const container = document.getElementById('bookingsContainer');
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>${message}</h3>
+        ${currentFilter === 'all' ? '<a href="service-workers.html" class="no-bookings-btn">Browse Services</a>' : ''}
+      </div>
+    `;
+  }
+
+  // Show notification
+  function showNotification(message, type) {
+    // Remove existing notifications
+    const existingNotifications = document.querySelectorAll('.notification');
+    existingNotifications.forEach(n => n.remove());
+    
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.style.cssText = `
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 5px;
+      color: white;
+      font-weight: bold;
+      z-index: 10000;
+      animation: slideIn 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    `;
+    
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => {
+          if (notification.parentNode) notification.remove();
+        }, 300);
+      }
+    }, 5000);
+  }
+
+  // Add filter button active state styling
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
